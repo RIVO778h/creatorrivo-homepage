@@ -1,6 +1,6 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AI Assistant</title>
+<title>Kritisha AI</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0b1220;color:#f1f5f9;height:100vh;display:flex;flex-direction:column}
 header{padding:14px;text-align:center;background:#111c33}header b{font-size:20px}#credits{color:#fde68a;font-size:14px;margin-top:4px}
@@ -8,14 +8,12 @@ header{padding:14px;text-align:center;background:#111c33}header b{font-size:20px
 .me{background:#2563eb;margin-left:auto}.ai{background:#1e293b}
 #bar{display:flex;gap:8px;padding:12px;background:#111c33}input{flex:1;padding:12px;border-radius:12px;border:0;font-size:16px}
 button{padding:12px 16px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-size:16px;font-weight:700}
-#voice{background:#334155}</style></head><body>
-<header><b>🤖 AI Assistant</b><div id="credits">🎟️ Credits: —</div></header>
-<div id="chat"><div class="msg ai">আসসালামু আলাইকুম! যেকোনো প্রশ্ন লিখুন বা 🎤 voice-এ বলুন।</div></div>
-<div id="bar"><button id="voice">🎤</button><input id="q" placeholder="প্রশ্ন লিখুন..."><button id="send">➤</button></div>
+#voice{background:#334155}#wave{display:none;align-items:center;gap:3px;padding:0 6px}#wave span{width:4px;background:#f87171;border-radius:2px;animation:w 0.6s infinite alternate}#wave span:nth-child(2){animation-delay:.15s}#wave span:nth-child(3){animation-delay:.3s}#wave span:nth-child(4){animation-delay:.45s}@keyframes w{from{height:6px}to{height:26px}}</style></head><body>
+<header><b>🤖 Kritisha AI</b></header>
+<div id="chat"><div class="msg ai">আসসালামু আলাইকুম! আমি Creator Rivo থেকে Kritisha AI (কৃতিশা)। যেকোনো প্রশ্ন লিখুন বা 🎤 voice-এ বলুন।</div></div>
+<div id="bar"><button id="voice">🎤</button><div id="wave"><span></span><span></span><span></span><span></span></div><input id="q" placeholder="প্রশ্ন লিখুন..."><button id="send">➤</button></div>
 <script>
 const tg=window.Telegram.WebApp;tg.ready();tg.expand();
-const credits=new URLSearchParams(location.search).get('credits');
-if(credits)document.getElementById('credits').textContent='🎟️ Credits: '+credits+' (প্রতিদিন 1000 free)';
 const chat=document.getElementById('chat'),q=document.getElementById('q');
 function add(t,c){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
 function send(){const t=q.value.trim();if(!t)return;add(t,'me');q.value='';
@@ -26,5 +24,5 @@ q.onkeydown=e=>{if(e.key==='Enter')send()};
 document.getElementById('voice').onclick=()=>{
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){add('Voice এই ফোনে চলছে না — বট chat-এ voice message পাঠান।','ai');return}
- const r=new SR();r.lang='bn-BD';r.onresult=e=>{q.value=e.results[0][0].transcript;send()};r.start();};
+ const r=new SR();r.lang='bn-BD';const w=document.getElementById('wave');w.style.display='flex';r.onresult=e=>{w.style.display='none';q.value=e.results[0][0].transcript;send()};r.onend=()=>w.style.display='none';r.start();};
 </script></body></html>
