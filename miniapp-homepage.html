@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CreatorRivo</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:linear-gradient(160deg,#0b1220 0%,#0f2a1d 55%,#0b2a4a 100%);
+    color:#f1f5f9; min-height:100vh; padding:20px 16px 32px; }
+  header { text-align:center; margin:8px 0 18px; }
+  header .logo { font-size:44px; }
+  header h1 { margin:4px 0 2px; font-size:28px; }
+  header p { margin:0; color:#a7f3d0; font-size:14px; }
+  .balance { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14);
+    border-radius:18px; padding:16px; text-align:center; margin-bottom:16px; }
+  .balance .label { color:#93c5fd; font-size:13px; }
+  .balance .amount { font-size:40px; font-weight:800; margin:2px 0; }
+  .balance .sub,.balance .note { color:#cbd5e1; font-size:13px; margin-top:6px; }
+  #msg { min-height:22px; text-align:center; margin:12px 4px; font-size:15px; color:#fde68a; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .tile { border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.07);
+    color:#f1f5f9; border-radius:16px; padding:18px 10px; font-size:17px;
+    font-weight:700; cursor:pointer; }
+  .tile span { display:block; font-size:30px; margin-bottom:6px; }
+  .contact { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14);
+    border-radius:18px; padding:16px; text-align:center; margin-top:16px; }
+  .admin-link,.support-btn,.close-btn { display:block; width:100%; margin-top:10px;
+    padding:13px; border:0; border-radius:13px; font-size:16px; font-weight:700;
+    text-decoration:none; cursor:pointer; }
+  .admin-link { background:#16a34a; color:#fff; }
+  .support-btn { background:#0284c7; color:#fff; }
+  .close-btn { background:rgba(255,255,255,.12); color:#f1f5f9; }
+  footer { text-align:center; color:#94a3b8; font-size:12px; margin-top:20px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">👑</div>
+  <h1>👑 CreatorRivo</h1>
+  <p id="hello">স্বাগতম! টাস্ক করে ইনকাম করুন, পণ্য কিনুন 🎉</p>
+</header>
+<section class="balance">
+  <div class="label">🏧 ইনকাম balance</div>
+  <div class="amount" id="balanceAmount">—</div>
+  <div class="sub">💰 ডিপোজিট balance: <b id="depositAmount">—</b></div>
+  <div class="note" id="userCode"></div>
+</section>
+<div id="msg" role="status"></div>
+<nav class="tiles">
+  <button class="tile" data-target="tasks"><span>📋</span>টাস্ক</button>
+  <button class="tile" data-target="checkin"><span>📅</span>Daily Check-in</button>
+  <button class="tile" data-target="shop"><span>🛍️</span>পণ্য কিনুন</button>
+  <button class="tile" data-target="posttask"><span>➕</span>টাস্ক দিন</button>
+  <button class="tile" data-target="referral"><span>🎁</span>রেফারেল</button>
+  <button class="tile" data-target="profile"><span>👤</span>আমার প্রোফাইল</button>
+  <button class="tile" data-target="support"><span>💬</span>সাপোর্ট</button>
+</nav>
+<section class="contact" id="taskContact" hidden>
+  <h2>➕ টাস্ক দিন</h2>
+  <p>টাস্ক দিতে Admin-এর সাথে যোগাযোগ করুন 👇</p>
+  <a class="admin-link" href="https://t.me/CreatorRivo_CEO" target="_blank" rel="noopener">👨‍💼 Admin: @CreatorRivo_CEO</a>
+  <button class="support-btn" id="supportBtn">💬 সাপোর্টে message পাঠান</button>
+  <button class="close-btn" id="contactClose">✖ বন্ধ করুন</button>
+</section>
+<footer>CreatorRivobot · অফিসিয়াল চ্যানেল: @creatorRivobotofficial</footer>
+<script>
+(function () {
+  var tg = (window.Telegram && window.Telegram.WebApp) || null;
+  if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+  var msg = document.getElementById('msg');
+  var params = new URLSearchParams(window.location.search);
+  function fmtMoney(minor) {
+    var n = parseInt(minor, 10);
+    return isNaN(n) ? null : '৳' + (n / 100).toFixed(2);
+  }
+  var bal = fmtMoney(params.get('bal'));
+  if (bal !== null) document.getElementById('balanceAmount').textContent = bal;
+  var dep = fmtMoney(params.get('dep'));
+  if (dep !== null) document.getElementById('depositAmount').textContent = dep;
+  if (params.get('code')) {
+    document.getElementById('userCode').textContent = '🎫 আপনার code: ' + params.get('code');
+  }
+  try {
+    var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    var displayName = params.get('name') || (user && user.first_name) || '';
+    if (displayName) {
+      document.getElementById('hello').textContent =
+        '👋 হ্যালো, ' + displayName + '! টাস্ক করে ইনকাম করুন 🎉';
+    }
+  } catch (e) {}
+  function sendToBot(payload) {
+    if (tg && tg.sendData) { tg.sendData(JSON.stringify(payload)); return true; }
+    return false;
+  }
+  var taskContact = document.getElementById('taskContact');
+  var tiles = document.querySelectorAll('.tile');
+  for (var i = 0; i < tiles.length; i++) {
+    tiles[i].addEventListener('click', function () {
+      var target = this.getAttribute('data-target');
+      if (target === 'posttask') {
+        taskContact.hidden = !taskContact.hidden;
+        if (!taskContact.hidden) taskContact.scrollIntoView({behavior:'smooth'});
+        return;
+      }
+      if (!sendToBot({type:'open', target:target})) {
+        msg.textContent = 'বটের মেনু থেকে খুলুন।';
+      }
+    });
+  }
+  document.getElementById('contactClose').addEventListener('click', function () {
+    taskContact.hidden = true;
+  });
+  document.getElementById('supportBtn').addEventListener('click', function () {
+    if (!sendToBot({type:'open', target:'support'})) {
+      msg.textContent = 'বটের মেনু থেকে 💬 সাপোর্ট চাপুন।';
+    }
+  });
+})();
+</script>
+</body>
+</html>
