@@ -1,0 +1,17 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ads Test</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+<style>body{font-family:system-ui;background:#0b1220;color:#fff;text-align:center;padding:40px 20px}button{font-size:20px;padding:16px 28px;border-radius:14px;border:0;background:#22c55e;color:#fff}#s{margin-top:20px}</style></head>
+<body><h2>📺 Ads Test</h2><button id="b">Ad দেখুন</button><div id="s">button চাপুন</div>
+<script>
+Telegram.WebApp.ready();Telegram.WebApp.expand();
+const s=document.getElementById('s');
+document.getElementById('b').onclick=async()=>{
+ s.textContent='Ad load হচ্ছে...';
+ try{
+  const c=window.Adsgram.init({blockId:"68088"});
+  const r=await c.show();
+  s.textContent='✅ Ad শেষ: '+JSON.stringify(r);
+ }catch(e){s.textContent='❌ Ad আসেনি: '+(e&&e.description||JSON.stringify(e));}
+};
+</script></body></html>
