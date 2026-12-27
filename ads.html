@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>📺 Ads দেখে ইনকাম</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;color:#fff;
+min-height:100vh;display:flex;flex-direction:column;align-items:center;
+padding:26px 18px 34px;gap:16px;
+background:radial-gradient(120% 90% at 50% 0%,#1e3a8a 0%,#0b1220 55%,#020617 100%)}
+.logo{font-size:46px;filter:drop-shadow(0 6px 18px rgba(59,130,246,.55))}
+h2{margin:-8px 0 0;font-size:27px;letter-spacing:.2px;
+background:linear-gradient(90deg,#93c5fd,#4ade80,#fde68a);
+-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#cbd5e1;font-size:14px;margin-top:-8px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:380px}
+.card{border-radius:20px;padding:16px 14px;text-align:center;
+border:1px solid rgba(255,255,255,.16);
+box-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.card .label{font-size:13px;color:rgba(255,255,255,.85)}
+.card .value{font-size:26px;font-weight:800;margin-top:4px}
+.card.earned{grid-column:1/-1;
+background:linear-gradient(135deg,#16a34a,#059669 55%,#0d9488)}
+.card.earned .value{font-size:34px}
+.card.ads{background:linear-gradient(135deg,#2563eb,#7c3aed)}
+.card.per{background:linear-gradient(135deg,#d97706,#db2777)}
+.card.session{background:linear-gradient(135deg,#0891b2,#2563eb);grid-column:1/-1}
+button{width:100%;max-width:380px;font-size:21px;font-weight:800;
+padding:18px 24px;border-radius:18px;border:0;cursor:pointer;color:#fff;
+transition:transform .08s ease,filter .15s ease}
+button:active{transform:scale(.98)}
+#watch{background:linear-gradient(135deg,#22c55e,#16a34a 60%,#15803d);
+box-shadow:0 14px 34px rgba(34,197,94,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+#watch:disabled{background:linear-gradient(135deg,#475569,#334155);
+box-shadow:none;cursor:wait}
+#claim{display:none;background:linear-gradient(135deg,#3b82f6,#2563eb 60%,#1d4ed8);
+box-shadow:0 14px 34px rgba(59,130,246,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+#s{min-height:24px;color:#e2e8f0;text-align:center;font-size:15px}
+.small{font-size:13px;color:#94a3b8;max-width:380px;text-align:center;line-height:1.55}
+</style>
+</head>
+<body>
+<div class="logo">📺</div>
+<h2>Ads দেখে ইনকাম</h2>
+<div class="sub">Unlimited ad দেখুন, প্রতি ad-এ টাকা পান ✨</div>
+
+<div class="cards">
+  <div class="card earned">
+    <div class="label">💰 Ads থেকে মোট ইনকাম</div>
+    <div class="value" id="totalEarned">৳0.00</div>
+  </div>
+</div>
+
+<button id="watch">▶️ Ads দেখুন</button>
+
+<div class="cards">
+  <div class="card per">
+    <div class="label">🪙 প্রতি ad-এ পাবেন</div>
+    <div class="value" id="perAd">৳0.02</div>
+  </div>
+  <div class="card ads">
+    <div class="label">🎬 মোট দেখা ad</div>
+    <div class="value" id="totalAds">0টি</div>
+  </div>
+  <div class="card session">
+    <div class="label">⏱️ এইবার দেখা ad</div>
+    <div class="value"><span id="n">0</span>টি · <span id="sessionEarned">৳0.00</span></div>
+  </div>
+</div>
+
+<button id="claim">✅ টাকা নিন</button>
+<div id="s">Ads দেখুন চাপুন — unlimited ad দেখতে পারবেন</div>
+<div class="small">একটা ad শেষ হলে এই page-এই ফিরে আসবেন, আবার Ads দেখুন চেপে পরেরটা দেখুন।
+সব শেষে ✅ টাকা নিন চাপলেই টাকা ইনকাম balance-এ যোগ হবে।</div>
+
+<script>
+Telegram.WebApp.ready();
+Telegram.WebApp.expand();
+const tg = Telegram.WebApp;
+const q = new URLSearchParams(location.search);
+let totalAds = parseInt(q.get('total_ads') || '0', 10) || 0;
+let totalPoisha = parseInt(q.get('total_poisha') || '0', 10) || 0;
+const perAdPoisha = parseInt(q.get('per_ad_poisha') || '2', 10) || 2;
+let count = 0;
+let sessionStart = null;
+const fmt = p => '৳' + (p / 100).toFixed(2);
+const watchBtn = document.getElementById('watch');
+const claimBtn = document.getElementById('claim');
+const statusEl = document.getElementById('s');
+function render() {
+  document.getElementById('totalEarned').textContent = fmt(totalPoisha);
+  document.getElementById('totalAds').textContent = totalAds + 'টি';
+  document.getElementById('perAd').textContent = fmt(perAdPoisha);
+  document.getElementById('n').textContent = count;
+  document.getElementById('sessionEarned').textContent =
+    fmt(count * perAdPoisha);
+}
+render();
+let controller = null;
+function getController() {
+  if (!controller) controller = window.Adsgram.init({blockId: "68088"});
+  return controller;
+}
+// Interstitial ad once on page open (Adsgram has no banner format;
+// interstitial + rewarded are the two types). Rewarded flow below is
+// untouched; button re-enables when the interstitial closes/fails.
+(async () => {
+  watchBtn.disabled = true;
+  const label = watchBtn.textContent;
+  watchBtn.textContent = '⏳ একটু অপেক্ষা করুন...';
+  try {
+    const interstitial = window.Adsgram.init({blockId: "int-68089"});
+    await Promise.race([
+      interstitial.show(),
+      new Promise(r => setTimeout(r, 15000)),
+    ]);
+  } catch (e) { /* no interstitial fill: ignore, page works as before */ }
+  watchBtn.disabled = false;
+  watchBtn.textContent = label;
+})();
+
+watchBtn.onclick = async () => {
+  if (!sessionStart) sessionStart = Date.now();
+  watchBtn.disabled = true;
+  statusEl.textContent = 'Ad load হচ্ছে...';
+  try {
+    const result = await getController().show();
+    if (result && result.done) {
+      count += 1;
+      totalAds += 1;
+      totalPoisha += perAdPoisha;
+      render();
+      claimBtn.style.display = 'block';
+      statusEl.textContent = '✅ Ad শেষ! +' + fmt(perAdPoisha)
+        + ' — আরেকটা দেখতে আবার চাপুন, অথবা ✅ টাকা নিন চাপুন।';
+    } else {
+      statusEl.textContent = 'Ad পুরোটা দেখা হয়নি — আবার চেষ্টা করুন।';
+    }
+  } catch (e) {
+    statusEl.textContent = '❌ এখন ad আসেনি, একটু পরে আবার চেষ্টা করুন।';
+  }
+  watchBtn.disabled = false;
+  watchBtn.textContent = count ? '▶️ আরেকটা Ads দেখুন' : '▶️ Ads দেখুন';
+};
+claimBtn.onclick = () => {
+  if (!count) return;
+  const elapsed = sessionStart
+    ? Math.floor((Date.now() - sessionStart) / 1000) : 0;
+  // Inline-button Mini Apps cannot sendData; claim via /start param.
+  const link = 'https://t.me/CreatorRivobot?start=ads_'
+    + count + '_' + elapsed;
+  if (tg.openTelegramLink) tg.openTelegramLink(link);
+  else window.location.href = link;
+};
+</script>
+</body>
+</html>
